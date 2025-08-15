@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kasa Açma</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      background: orange;
+      padding: 50px 0;
+    }
+
+    h1 {
+      color: #6a0dad;
+      text-shadow: 1px 1px 2px #aaa;
+      margin-bottom: 40px;
+    }
+
+    .case-container {
+      width: 1000px;
+      height: 150px;
+      overflow: hidden;
+      border-radius: 15px;
+      border: 3px solid #6a0dad;
+      margin: 0 auto 20px auto;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      background: #fff;
+    }
+
+    .case-strip {
+      display: flex;
+      transition: transform 0.3s;
+    }
+
+   .case-item {
+  flex: 0 0 150px;
+  height: 150px;
+  background: #f7f7f7;
+  border-right: 1px solid #ccc;
+  font-size: 18px;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.case-item img {
+  width: 120px;   /* Düzeltilmiş */
+  height: 120px;  /* Düzeltilmiş */
+  object-fit: contain;
+  pointer-events: none;
+}
+
+    .case-item:hover {
+      transform: scale(1.1);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+.case-item.winner {
+    animation: bounceGlow 1s ease forwards;
+    box-shadow: 0 0 20px gold, 0 0 30px purple inset;
+    border: 2px solid gold;
+  }
+
+  @keyframes bounceGlow {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.2); }
+    70%  { transform: scale(1.1); }
+    100% { transform: scale(1.2); }
+  }
+    /* Mor çizgi */
+    .indicator {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100%;
+      width: 6px;
+      background: purple;
+      box-shadow: 0 0 10px purple;
+      z-index: 2;
+      border-radius: 3px;
+    }
+
+    button {
+      padding: 12px 25px;
+      background: linear-gradient(to right, #6a0dad, #8b2dd1);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 7px 15px rgba(0,0,0,0.3);
+    }
+
+    #result {
+      font-size: 22px;
+      color: #6a0dad;
+      margin-top: 25px;
+      text-shadow: 1px 1px 2px #aaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kasa Açma Oyunu</h1>
+
+  <div class="case-container">
+    <div class="indicator"></div> <!-- Mor çizgi -->
+    <div class="case-strip" id="case-strip">
+      {% for fruit in animationList %}
+        <div class="case-item" data-item="{{ fruit.name }}">
+          <img src="{{ fruit.img }}" alt="{{ fruit.name }}">
+        </div>
+      {% endfor %}
+    </div>
+    <audio id="spinSound" src="/items/spin.wav"></audio>
+  </div>
+
+  <button id="openCaseBtn">Kasayı Aç</button>
+  <h2 id="result" style="display:none;">Kazanan Meyve: {{ winner.name }}</h2>
+  <audio id="winSound" src="/items/win.wav"></audio>
+
+  <script>
+const strip = document.getElementById("case-strip");
+const result = document.getElementById("result");
+const openCaseBtn = document.getElementById("openCaseBtn");
+const winSound = document.getElementById("winSound");
+winSound.volume = 0.2;
+const spinSound = document.getElementById("spinSound");
+
+const containerWidth = 1000;
+const itemWidth = 150;
+
+async function startAnimation() {
+  result.style.display = "none";
+
+  // Fetch ile backend'den yeni veri al
+  const res = await fetch("/open");
+  const data = await res.json();
+  const { animationList, winner, winnerIndex } = data;
+
+  // Strip'i resetle
+  strip.innerHTML = "";
+  animationList.forEach(fruit => {
+    const div = document.createElement("div");
+    div.className = "case-item";
+    div.dataset.item = fruit.name;
+    div.innerHTML = `<img src="${fruit.img}" alt="${fruit.name}">`;
+    strip.appendChild(div);
+  });
+
+  // Animasyon öncesi başa al
+  strip.style.transition = "none";
+  strip.style.transform = "translateX(0px)";
+
+  // Animasyonu başlat
+  setTimeout(() => {
+    strip.style.transition = "transform 3s ease-out";
+    const targetPosition = -(winnerIndex * itemWidth - (containerWidth / 2 - itemWidth / 2));
+    strip.style.transform = `translateX(${targetPosition}px)`;
+    spinSound.play();
+     winSound.pause();
+  }, 50);
+
+  // Animasyon tamamlanınca kazanan efektlerini uygula
+  setTimeout(() => {
+    const winnerItem = strip.children[winnerIndex];
+    winnerItem.classList.add("winner");
+
+    result.innerText = "Kazanan Meyve: " + winner.name;
+    result.style.display = "block";
+
+    winSound.currentTime = 0;
+    spinSound.pause();
+    winSound.play();
+  }, 3050);
+}
+
+
+openCaseBtn.addEventListener("click", startAnimation);
+
+</script>
+</body>
+</html>

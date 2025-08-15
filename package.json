@@ -1,0 +1,23 @@
+{
+  "name": "html-slot-machine-example",
+  "version": "1.0.0",
+  "description": "![GitHub](https://img.shields.io/github/license/flixrp/HTML-slot-machine-example)",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flixrp/HTML-slot-machine-example.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/flixrp/HTML-slot-machine-example/issues"
+  },
+  "homepage": "https://github.com/flixrp/HTML-slot-machine-example#readme",
+  "dependencies": {
+    "node": "^22.18.0"
+  }
+}
